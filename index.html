@@ -51,24 +51,24 @@ h1 span{display:block;font-size:.4em;font-weight:700;color:var(--mute);margin-to
 .legend{color:var(--mute);font-size:14px;margin:16px 0 0}
 
 /* drawer with the ribbons */
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:20;width:min(400px,88vw);background:var(--bg);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column}
-.drawer.open{transform:none;box-shadow:-12px 0 32px rgba(0,0,0,.08)}
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:20;width:min(400px,88vw);background:var(--bg);border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none;box-shadow:12px 0 32px rgba(0,0,0,.08)}
 .drawer .in{overflow-y:auto;padding:22px 24px 28px;flex:1}
 .drawer h2{font-size:34px;margin-bottom:4px}
 .drawer .hd{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}
 .drawer .hd p{margin:6px 0 0;color:var(--mute);font-size:14px}
 .x{flex:none;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-.handle{position:absolute;left:-46px;top:50%;transform:translateY(-50%);width:46px;padding:12px 0 14px;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:10px;box-shadow:-6px 0 18px rgba(0,0,0,.08)}
+.handle{position:absolute;right:-46px;top:50%;transform:translateY(-50%);width:46px;padding:12px 0 14px;border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:10px;box-shadow:6px 0 18px rgba(0,0,0,.08)}
 .handle .st{display:grid;gap:3px;width:22px}
 .handle .st i{display:block;height:3px;border-radius:2px;background:var(--c)}
-.handle b{writing-mode:vertical-rl;transform:rotate(180deg);font:800 17px "Big Shoulders Display";letter-spacing:.02em}
+.handle b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:800 17px "Big Shoulders Display";letter-spacing:.02em}
 .handle:hover{background:var(--soft)}
 .scrim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.35)}
 .scrim[hidden]{display:none}
 @media(min-width:761px){.scrim{display:none}}
-@media(max-width:760px){.handle{top:auto;bottom:96px;transform:none}}
-@media(min-width:761px){body{padding-right:46px}}
-@media(min-width:1180px){body{transition:padding-right .3s ease}body.fitas{padding-right:446px}}
+@media(max-width:760px){body{padding-left:30px}.w{padding:0 14px}.handle{width:30px;right:-30px;padding:10px 0 12px;gap:8px}.handle .st{width:16px;gap:2px}.handle .st i{height:2px}.handle b{font-size:14px}}
+@media(min-width:761px){body{padding-left:46px}}
+@media(min-width:1180px){body{transition:padding-left .3s ease}body.fitas{padding-left:446px}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 
 /* today */
@@ -207,10 +207,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 </section>
 </main>
 <div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="Fitas: progresso por disciplina">
-<button class="handle" id="handle" aria-expanded="false" aria-controls="drawer-in" title="Mostrar as fitas"><span class="st" id="hst"></span><b>Fitas</b></button>
+<aside class="drawer" id="drawer" aria-label="Progresso por disciplina">
+<button class="handle" id="handle" aria-expanded="false" aria-controls="drawer-in" title="Mostrar o progresso das disciplinas"><span class="st" id="hst"></span><b>Progresso – Disciplinas</b></button>
 <div class="in" id="drawer-in" inert>
-<div class="hd"><div><h2>Fitas</h2><p>Progresso de cada disciplina no edital.</p></div><button class="x" id="dclose" aria-label="Fechar as fitas">×</button></div>
+<div class="hd"><div><h2>Progresso – Disciplinas</h2><p>Cada fita é uma disciplina do edital.</p></div><button class="x" id="dclose" aria-label="Fechar o progresso das disciplinas">×</button></div>
 <div class="rbs" id="rbs"></div>
 <p class="legend">A parte cheia é o que já foi estudado. A espessura é o número de questões na prova objetiva.</p>
 </div>
@@ -317,7 +317,7 @@ function hero(){
 $('rbs').addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;pick(+a.dataset.i);if(innerWidth<=760)drawer(false);setTimeout(()=>{route();$('v-disciplinas').scrollIntoView({block:'start'})},0)});
 /* drawer */
 $('hst').innerHTML=COR.map(c=>'<i style="--c:'+c+'"></i>').join('');
-function drawer(open,focus){$('drawer').classList.toggle('open',open);document.body.classList.toggle('fitas',open);$('handle').setAttribute('aria-expanded',open);$('handle').title=open?'Esconder as fitas':'Mostrar as fitas';$('drawer-in').inert=!open;$('scrim').hidden=!open;try{localStorage.setItem('pgeba-fitas',open?'1':'0')}catch(_){}if(open&&focus)$('dclose').focus();if(!open&&focus)$('handle').focus()}
+function drawer(open,focus){$('drawer').classList.toggle('open',open);document.body.classList.toggle('fitas',open);$('handle').setAttribute('aria-expanded',open);$('handle').title=open?'Esconder o progresso das disciplinas':'Mostrar o progresso das disciplinas';$('drawer-in').inert=!open;$('scrim').hidden=!open;try{localStorage.setItem('pgeba-fitas',open?'1':'0')}catch(_){}if(open&&focus)$('dclose').focus();if(!open&&focus)$('handle').focus()}
 $('handle').onclick=()=>drawer(!$('drawer').classList.contains('open'),true);
 $('dclose').onclick=()=>drawer(false,true);
 $('scrim').onclick=()=>drawer(false);
