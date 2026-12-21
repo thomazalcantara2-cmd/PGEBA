@@ -11,18 +11,19 @@
 <style>
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#FFFFFF,#14161B);
+  --page:light-dark(#F3F5F9,#0E1014);
+  --bg:light-dark(#FFFFFF,#181B21);
   --ink:light-dark(#22252B,#ECEEF2);
   --mute:light-dark(#6A6F7A,#9AA0AC);
-  --line:light-dark(#ECEEF2,#2A2E37);
-  --soft:light-dark(#F5F6F8,#1C1F26);
+  --line:light-dark(#E6E9EF,#2A2E37);
+  --soft:light-dark(#F3F5F9,#21252D);
   --veil:light-dark(rgba(255,255,255,.72),rgba(20,22,27,.68));
   --c:var(--ink);--cd:var(--ink);
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-family:"Big Shoulders Display",Figtree,sans-serif;font-weight:800;line-height:.98;letter-spacing:.005em}
 .w{max-width:1240px;margin:0 auto;padding:0 20px}
 button,input{font:inherit}
@@ -78,7 +79,7 @@ h1 span{display:block;font-size:.4em;font-weight:700;color:var(--mute);margin-to
 .link{background:none;border:0;padding:8px 0;min-height:44px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:5;background:var(--page)}
 nav .w{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center}
 nav a{min-height:52px;display:inline-flex;align-items:center;color:var(--mute);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
 nav a:hover{color:var(--ink)}
@@ -248,6 +249,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 .prio .bar i{display:block;height:10px;border-radius:2px;background:var(--c)}
 .drawer .prio{margin-top:8px}.drawer .rh{font-size:26px;margin-top:26px}
 
+
+/* Névoa: soft page background with white cards */
+header.w .top,header.w .today,main.w{background:var(--bg);border-radius:18px;border:1px solid light-dark(transparent,#262A33);box-shadow:0 1px 2px light-dark(rgba(20,30,50,.05),rgba(0,0,0,.3)),0 8px 24px light-dark(rgba(20,30,50,.05),rgba(0,0,0,.25))}
+header.w .top{padding:30px 32px 22px;margin-top:22px}
+header.w .today{padding:26px 32px;border-top:0;margin-top:14px}
+main.w{max-width:1200px;width:calc(100% - 40px);margin:16px auto 32px;padding:26px 32px 60px}
+@media(max-width:760px){header.w .top{padding:20px 18px 16px;margin-top:14px;border-radius:14px}header.w .today{padding:18px;margin-top:10px;border-radius:14px}main.w{width:auto;margin:10px 14px 24px;padding:16px 16px 40px;border-radius:14px}}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
