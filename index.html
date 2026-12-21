@@ -366,9 +366,11 @@ function cronHTML(){
   $('cb').innerHTML=h||'<p class="empty">Nenhum dia encontrado. Mude a busca ou o filtro.</p>';
   syncTw();
 }
-/* collapsible weeks: closed by default, open ones remembered while the page is open */
+/* collapsible weeks: closed by default except the current one; open ones remembered while the page is open */
 const openW=new Set();
 const allWeeks=[...new Set(D.cron.map(r=>r[1]))];
+/* the current week (the one holding today, or the next study day) starts open */
+{const cw=D.cron.find(r=>r[2]>=todayS);if(cw)openW.add(cw[1])}
 function syncTw(){const all=allWeeks.every(w=>openW.has(w));$('tw').textContent=all?'Fechar todas':'Abrir todas';$('tw').setAttribute('aria-pressed',all)}
 $('cb').addEventListener('toggle',e=>{const w=e.target.dataset&&e.target.dataset.w;if(!w||$('q').value.trim())return;e.target.open?openW.add(w):openW.delete(w);syncTw()},true);
 $('tw').onclick=()=>{const all=allWeeks.every(w=>openW.has(w));openW.clear();if(!all)allWeeks.forEach(w=>openW.add(w));for(const d of $('cb').querySelectorAll('details.week'))d.open=!all;syncTw()};
