@@ -34,12 +34,10 @@ button,input{font:inherit}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px;padding:36px 0 8px}
 h1{font-size:clamp(48px,7vw,76px);font-weight:900}
 h1 span{display:block;font-size:.4em;font-weight:700;color:var(--mute);margin-top:6px}
-.sum{text-align:right;color:var(--mute);font-size:15px}
-.sum b{display:block;font:800 clamp(44px,5.5vw,60px)/1 "Big Shoulders Display";color:var(--ink)}
 
 /* ribbons */
 .rbs{display:grid;gap:4px}
-.rb{display:grid;grid-template-columns:minmax(0,1fr) 3em;align-items:center;gap:2px 12px;padding:6px 10px;margin:0 -10px;border-radius:8px;color:inherit;text-decoration:none}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;gap:2px 12px;padding:6px 10px;margin:0 -10px;border-radius:8px;color:inherit;text-decoration:none}
 .rb:hover{background:var(--soft)}
 .rb .lb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .rb .lb b{font-weight:600}.rb .lb small{color:var(--mute);font-size:13px}
@@ -74,7 +72,7 @@ h1 span{display:block;font-size:.4em;font-weight:700;color:var(--mute);margin-to
 /* today */
 .today{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px 40px;padding:26px 0 30px;margin-top:14px;border-top:1px solid var(--line)}
 @media(max-width:820px){.today{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){header.w{display:flex;flex-direction:column}.today{margin-top:0}.sum{text-align:left}}
+@media(max-width:640px){header.w{display:flex;flex-direction:column}.today{margin-top:0}}
 .today h2{font-size:clamp(36px,4.5vw,44px)}
 .today p{color:var(--mute);margin:8px 0 14px}
 .link{background:none;border:0;padding:8px 0;min-height:44px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -125,11 +123,10 @@ input[type=checkbox]:checked::after{opacity:1}
 .week[open] summary{border-bottom:2px solid var(--ink);border-radius:10px 10px 0 0}
 .week h2{font-size:30px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .week h2 span{font:500 15px Figtree;color:var(--mute)}
-.wbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.wbar i{display:block;height:100%;background:var(--ink);border-radius:3px}
 .wct{font-size:14px;color:var(--mute);white-space:nowrap}.wct b{color:var(--ink)}
-.week.full .wct b{color:light-dark(#0b7a54,#5fd3a4)}.week.full .wbar i{background:light-dark(#0b7a54,#5fd3a4)}
+.week.full .wct b{color:light-dark(#0b7a54,#5fd3a4)}
 .week>.days{padding-bottom:12px}
-@media(max-width:560px){.week summary{grid-template-columns:minmax(0,1fr) auto 24px}.wbar{grid-column:1/3;grid-row:2}.week summary::after{grid-row:1;grid-column:3}}
+@media(max-width:560px){.week summary{grid-template-columns:minmax(0,1fr) auto 24px}.week summary::after{grid-row:1;grid-column:3}}
 .day{display:grid;grid-template-columns:70px minmax(0,1fr) 46px;gap:0 18px;padding:10px 0;border-bottom:1px solid var(--line);position:relative}
 .day.nx{background:linear-gradient(90deg,var(--soft),transparent 60%)}
 .date{padding-top:10px}
@@ -179,6 +176,83 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background
 td.p{font:800 20px "Big Shoulders Display";color:var(--cd)}
 tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 
+/* 1. ribbons made of threads: one thread per edital item, filled by its 5 marks; knot at 100% */
+.fw{display:flex;align-items:center;gap:6px}
+.fios{flex:1;display:flex;gap:2px;height:var(--h,14px)}
+.fios i{flex:1;border-radius:1px;background:linear-gradient(to top,var(--c) calc(var(--f)*100%),color-mix(in srgb,var(--c) 18%,var(--bg)) 0)}
+.knot{flex:none;width:22px;height:22px;opacity:0}
+.knot.on{opacity:1}.knot.tie{animation:tie .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes tie{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none;opacity:1}}
+.prow .fw{flex:1}
+
+/* 2. week strip: two cells per day, in the colour of the discipline once done; dashed on days off */
+.wst{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;max-width:210px}
+.wst span{display:grid;gap:2px}
+.wst i{display:block;height:8px;border-radius:2px;background:color-mix(in srgb,var(--c) 18%,var(--bg))}
+.wst i.on{background:var(--c)}
+.wst span.off i{background:none;border:1px dashed light-dark(#C5C9D1,#4A505C)}
+@media(max-width:560px){.wst{grid-column:1/3;grid-row:2;max-width:none}}
+
+/* 3. timer for the block in progress */
+.tmr{display:flex;align-items:center;gap:16px;margin:4px 0 6px}
+.ring{position:relative;flex:none;width:112px;height:112px}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .tr{stroke:var(--line)}.ring .pg{stroke:var(--c,var(--ink));transition:stroke-dasharray .9s linear}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 30px/1 "Big Shoulders Display";font-variant-numeric:tabular-nums}
+.ring small{font-size:11px;color:var(--mute);letter-spacing:.04em}
+.tbtn{display:flex;flex-wrap:wrap;gap:6px}
+.tbtn button{min-height:40px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.tbtn button.pri{background:var(--ink);color:var(--bg)}
+.tbtn button[hidden]{display:none}
+.tmr p{margin:0 0 8px!important;font-size:13px}
+.bk.act{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 70%)}
+.bk .tag{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-top:2px}
+
+/* 4. pace: streak, blocks, distance to the plan */
+.kpis{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:end}
+.kpis div{display:grid;text-align:right}
+.kpis b{font:800 clamp(40px,5vw,56px)/1 "Big Shoulders Display";color:var(--ink)}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis .pos{color:light-dark(#0b7a54,#5fd3a4)}.kpis .neg{color:light-dark(#B81F33,#ff7a8a)}
+@media(max-width:640px){.kpis{justify-content:start;gap:6px 22px}.kpis div{text-align:left}.kpis b{font-size:36px}.kpis span{font-size:12px}}
+.pace svg{display:block;width:100%;height:auto;overflow:visible}
+.pace text{font:12px Figtree;fill:var(--mute)}
+.pace .plan{stroke:var(--mute);stroke-dasharray:5 5;fill:none}
+.pace .real{stroke:var(--ink);stroke-width:3;fill:none}
+.pace .proj{stroke:var(--ink);stroke-dasharray:2 5;fill:none;stroke-width:2}
+.pace .ax{stroke:var(--ink)}
+
+/* resumo layout */
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-bottom:40px}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rgrid h2,.rh{font-size:32px;margin-bottom:4px}
+.rgrid .sub2{color:var(--mute);font-size:14px;margin:0 0 16px}
+.rwide{grid-column:1/-1}
+
+/* 5. coverage map */
+.cov{display:grid;grid-template-columns:minmax(0,170px) repeat(5,minmax(0,52px));gap:4px;align-items:center}
+.cov .h{font-size:12px;font-weight:700;color:var(--mute);text-align:center}
+.cov a{display:block;color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cov a:hover{text-decoration:underline}
+.cov i{display:block;height:22px;border-radius:3px;background:color-mix(in srgb,var(--c) calc(var(--f)*100%),var(--soft));border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+
+@media(max-width:560px){.cov{grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,36px))}.cov a{font-size:13px}}
+/* 6. where it pays to study */
+.prio{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.prio li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px;align-items:center}
+.prio li>b{font:800 24px "Big Shoulders Display";color:var(--cd);grid-row:1/3}
+.prio a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}.prio a:hover{text-decoration:underline}
+.prio .bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.prio .bar i{display:block;height:10px;border-radius:2px;background:var(--c)}
+.drawer .prio{margin-top:8px}.drawer .rh{font-size:26px;margin-top:26px}
+
+/* 7. ribbons in the wind (header) */
+.vento{position:relative;margin:6px 0 0;height:150px}
+.vento canvas{display:block;width:100%;height:100%;cursor:pointer}
+@media(max-width:640px){.vento{height:120px}}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast[hidden]{display:none}
@@ -188,8 +262,9 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 </head>
 <body>
 <header class="w">
-<div class="top"><h1>Edital PGE-BA<span>Procurador 2026</span></h1><div class="sum"><b id="kB">0/180</b><span id="kH">blocos de estudo feitos</span></div></div>
-<div class="today"><div><h2 id="tdh">Hoje</h2><p id="tdp"></p><button class="link" id="goT">Ver no cronograma</button></div><div id="tdb"></div></div>
+<div class="top"><h1>Edital PGE-BA<span>Procurador 2026</span></h1><div class="kpis"><div><b id="kS">0</b><span>dias seguidos</span></div><div><b id="kB">0/180</b><span id="kH">blocos feitos</span></div><div><b id="kP">0</b><span id="kPl">em relação ao plano</span></div></div></div>
+<div class="vento" id="vento" aria-hidden="true" title="Fitas ao vento: comprimento = itens do edital, largura = questões na objetiva, cor = o que já foi estudado. Clique numa fita para abrir a disciplina."><canvas id="vc"></canvas></div>
+<div class="today"><div><h2 id="tdh">Hoje</h2><p id="tdp"></p><div class="tmr" id="tmr" hidden><div class="ring" id="ring"><svg width="112" height="112" viewBox="0 0 112 112"><circle class="tr" cx="56" cy="56" r="48"/><circle class="pg" id="rpg" cx="56" cy="56" r="48" stroke-dasharray="0 302"/></svg><div><b id="rt">1:30:00</b><small id="rs">de 1:30:00</small></div></div><div><p id="tml"></p><div class="tbtn"><button class="pri" id="tgo">Iniciar bloco</button><button id="trs" hidden>Zerar</button></div></div></div><button class="link" id="goT">Ver no cronograma</button></div><div id="tdb"></div></div>
 </header>
 <nav><div class="w">
 <a href="#cronograma">Cronograma</a><a href="#disciplinas">Disciplinas</a><a href="#resumo">Resumo</a>
@@ -209,12 +284,18 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 <div class="dwrap">
 <div class="dlist" id="chips" aria-label="Disciplinas"></div>
 <div id="dpanel">
-<div class="dhead"><h2 id="dn"></h2><p id="dm"></p><div class="prow"><div class="fita" id="dpf"><i id="dpb"></i></div><b id="dp"></b></div></div>
+<div class="dhead"><h2 id="dn"></h2><p id="dm"></p><div class="prow"><div class="fw" id="dpf"></div><b id="dp"></b></div></div>
 <div id="db"></div>
 </div>
 </div>
 </section>
 <section id="v-resumo" hidden>
+<div class="rgrid">
+<div class="rwide pace"><h2>Ritmo</h2><p class="sub2" id="pcs"></p><div id="pch"></div></div>
+<div><h2>Mapa de cobertura</h2><p class="sub2">As 5 marcações de cada disciplina: quanto mais forte a cor, mais blocos marcados. T teoria, LS lei seca, J jurisprudência, Q questões, R revisões.</p><div class="cov" id="cov"></div></div>
+<div><h2>Onde render mais</h2><p class="sub2">Questões da objetiva ainda não cobertas: peso da disciplina vezes o que falta estudar.</p><ol class="prio" id="prio"></ol></div>
+</div>
+<h2 class="rh">Totais</h2>
 <div class="scroll"><table><thead><tr><th>Disciplina</th><th>Questões</th><th>Discursiva</th><th>Blocos</th><th>Teoria</th><th>Lei seca</th><th>Jurispr.</th><th>Questões</th><th>Revisões</th><th>Progresso</th></tr></thead><tbody id="rb"></tbody><tfoot id="rf"></tfoot></table></div>
 </section>
 </main>
@@ -224,7 +305,8 @@ tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 <div class="in" id="drawer-in" inert>
 <div class="hd"><div><h2>Progresso – Disciplinas</h2><p>Cada fita é uma disciplina do edital.</p></div><button class="x" id="dclose" aria-label="Fechar o progresso das disciplinas">×</button></div>
 <div class="rbs" id="rbs"></div>
-<p class="legend">A parte cheia é o que já foi estudado. A espessura é o número de questões na prova objetiva.</p>
+<p class="legend">Cada fio é um bloco do edital e enche conforme as 5 marcações. A espessura é o número de questões na prova objetiva. A fita completa ganha o nó.</p>
+<h2 class="rh">Onde render mais</h2><ol class="prio" id="prio2"></ol>
 </div>
 </aside>
 <div class="toast" id="toast" hidden><span id="tm"></span><button id="undo">Desfazer</button></div>
@@ -297,6 +379,24 @@ const discOf=s=>{const i=s.indexOf(' — ');const p=i<0?'':s.slice(0,i);return p
 const cvar=i=>i<0?'':'--c:'+COR[i];
 function blockHTML(s){const i=s.indexOf(' — ');return i<0?esc(s):'<span class="sub">'+esc(s.slice(0,i))+'</span><span class="sep"> — </span>'+esc(s.slice(i+3))}
 function fita(i,p,h){return'<div class="fita" style="'+cvar(i)+(h?';--h:'+h+'px':'')+'"><i style="width:'+(p*100).toFixed(1)+'%"></i></div>'}
+/* a ribbon made of threads: one per edital item, each filled by its 5 marks; a knot once all are full */
+let fullPrev=new Set(),tie=new Set(),firstPaint=true;
+const isFull=i=>D.discs[i].items.length>0&&D.discs[i].items.every((_,j)=>K.every(k=>tck(i,j,k)));
+function fios(i,h){
+  const d=D.discs[i];let t='',m5=0;
+  for(let j=0;j<d.items.length;j++){const m=K.filter(k=>tck(i,j,k)).length;if(m===5)m5++;t+='<i style="--f:'+m/5+'"></i>'}
+  const full=isFull(i);
+  return'<div class="fw" style="'+cvar(i)+'"><div class="fios" style="--h:'+h+'px" role="img" aria-label="'+esc(d.sheet)+': '+m5+' de '+d.items.length+' blocos com as 5 marcações">'+t+'</div><svg class="knot'+(full?' on':'')+(tie.has(i)?' tie':'')+'" viewBox="0 0 22 22" aria-hidden="true"><circle cx="8" cy="8" r="5.5" style="fill:var(--c)"/><circle cx="8" cy="8" r="1.9" style="fill:var(--bg)"/><path d="M10.5 11.5 19 20.5M8 13l1.6 8" style="stroke:var(--c);stroke-width:3.4;fill:none"/></svg></div>';
+}
+/* pace: plan to date, streak of fully done study days */
+function pace(){
+  const done=r=>ck(r[0],'c1')&&ck(r[0],'c2');
+  const past=D.cron.filter(r=>r[2]<todayS),upto=D.cron.filter(r=>r[2]<=todayS);
+  let streak=0;for(let i=upto.length-1;i>=0;i--){const r=upto[i];if(done(r))streak++;else if(r[2]===todayS)continue;else break}
+  return{plan:past.length*2,streak,elapsed:upto.length,past:past.length};
+}
+/* where it pays to study: questions in the objective test still not covered */
+function prioHTML(s,n){const L=D.discs.map((d,i)=>({i,v:d.q*(1-s.per[i].p)})).sort((a,b)=>b.v-a.v).slice(0,n);const mx=L[0].v||1;return L.map((o,k)=>'<li style="'+cvar(o.i)+'"><b>'+String(k+1).padStart(2,'0')+'</b><a href="#disciplinas" data-i="'+o.i+'">'+esc(D.discs[o.i].sheet)+'</a><span class="bar"><i style="width:'+Math.max(1,o.v/mx*75).toFixed(1)+'%"></i>'+o.v.toFixed(1).replace('.',',')+' questões</span></li>').join('')}
 
 /* stats */
 function stats(){
@@ -313,9 +413,16 @@ function bk(d,k,s,c){const i=discOf(s);return'<div class="bk'+(c?' done':'')+'" 
 
 /* header: total, ribbons, today */
 function hero(){
-  const s=stats();
+  const s=stats(),pa=pace();
+  const nowFull=new Set(D.discs.map((_,i)=>i).filter(isFull));tie=new Set(firstPaint?[]:[...nowFull].filter(i=>!fullPrev.has(i)));fullPrev=nowFull;firstPaint=false;
   $('kB').textContent=s.b+'/180';$('kH').textContent='blocos feitos, '+hrs(s.b*1.5)+' de 270h';
-  $('rbs').innerHTML=D.discs.map((d,i)=>'<a class="rb" href="#disciplinas" data-i="'+i+'" style="'+cvar(i)+'"><div class="lb"><b>'+esc(d.sheet)+'</b><small>'+d.q+' questões</small></div>'+fita(i,s.per[i].p,Math.round(7+d.q/MAXQ*25))+'<span>'+pc(s.per[i].p)+'</span></a>').join('');
+  $('kS').textContent=pa.streak;
+  const dl=s.b-pa.plan;$('kP').className=dl>0?'pos':dl<0?'neg':'';
+  if(!pa.plan&&!s.b){$('kP').textContent='0';$('kPl').textContent='o plano começa em 28/12'}
+  else{$('kP').textContent=dl>0?'+'+dl:dl<0?'−'+(-dl):'em dia';$('kPl').textContent=dl?'blocos em relação ao plano':'com o plano'}
+  $('rbs').innerHTML=D.discs.map((d,i)=>'<a class="rb" href="#disciplinas" data-i="'+i+'" style="'+cvar(i)+'"><div class="lb"><b>'+esc(d.sheet)+'</b><small>'+d.q+' questões</small></div>'+fios(i,Math.round(7+d.q/MAXQ*25))+'<span>'+pc(s.per[i].p)+'</span></a>').join('');
+  $('prio2').innerHTML=prioHTML(s,3);
+  vSet(s);
   const r=focusDay();
   if(r){
     const t=pd(r[2]);
@@ -324,9 +431,79 @@ function hero(){
     if(!$('tdb').contains(document.activeElement))$('tdb').innerHTML=bk(r[0],1,txt(r,'b1'),ck(r[0],'c1'))+bk(r[0],2,txt(r,'b2'),ck(r[0],'c2'));
     $('goT').hidden=false;
   }else{$('tdh').textContent='Cronograma concluído';$('tdp').textContent='Agora é a reta final: revisão, lei seca e simulados.';$('tdb').innerHTML='';$('goT').hidden=true}
+  tSync();
   return s;
 }
-$('rbs').addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;pick(+a.dataset.i);if(innerWidth<=760)drawer(false);setTimeout(()=>{route();$('v-disciplinas').scrollIntoView({block:'start'})},0)});
+function openDisc(i){pick(i);if(innerWidth<=760)drawer(false);if(location.hash!=='#disciplinas')location.hash='#disciplinas';setTimeout(()=>{route();$('v-disciplinas').scrollIntoView({block:'start'})},0)}
+for(const id of['rbs','prio2','prio','cov'])$(id).addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(!a)return;e.preventDefault();openDisc(+a.dataset.i)});
+
+/* timer for the block in progress (kept in this browser; survives a reload) */
+const DUR=5400,CIRC=2*Math.PI*48,baseTitle=document.title;
+let tm={};try{tm=JSON.parse(localStorage.getItem('pgeba-tm')||'{}')}catch(_){}
+const saveTm=()=>{try{localStorage.setItem('pgeba-tm',JSON.stringify(tm))}catch(_){}};
+const tEl=()=>Math.min(DUR,(tm.acc||0)+(tm.run?(Date.now()-tm.start)/1000:0));
+const fmtT=x=>{x=Math.ceil(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),c=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(c).padStart(2,'0')};
+function tBlock(){const r=focusDay();if(!r)return null;const k=!ck(r[0],'c1')?1:!ck(r[0],'c2')?2:0;return k?{r,k}:null}
+let tInt=null;
+function tTick(){clearInterval(tInt);tInt=tm.run?setInterval(tPaint,1000):null}
+function tSync(){
+  const b=tBlock();$('tmr').hidden=!b;
+  for(const x of $('tdb').querySelectorAll('.bk'))x.classList.toggle('act',!!b&&x.querySelector('input').dataset.k==='c'+b.k);
+  if(!b){if(tm.run){tm.run=false;saveTm();tTick()}document.title=baseTitle;return}
+  if(tm.d!==b.r[0]||tm.k!==b.k){tm={d:b.r[0],k:b.k,acc:0,run:false};saveTm();tTick()}
+  const i=discOf(txt(b.r,'b'+b.k));$('ring').setAttribute('style',cvar(i));
+  $('tml').textContent='Bloco '+b.k+': '+(i<0?txt(b.r,'b'+b.k).split(' — ')[0]:D.discs[i].name);
+  if(tm.run&&!tInt)tTick();
+  tPaint();
+}
+function tPaint(){
+  const e=tEl(),left=DUR-e;
+  $('rt').textContent=fmtT(left);$('rpg').setAttribute('stroke-dasharray',(e/DUR*CIRC).toFixed(1)+' '+CIRC.toFixed(1));
+  $('tgo').textContent=tm.run?'Pausar':e>0?'Continuar':'Iniciar bloco';$('trs').hidden=!(e>0);
+  $('rs').textContent=tm.run?'em andamento':e>0?'pausado':'de 1:30:00';
+  document.title=tm.run?fmtT(left)+' · '+baseTitle:baseTitle;
+  if(tm.run&&left<=0)tDone();
+}
+function tDone(){const d=tm.d,k=tm.k;tm={d,k,acc:0,run:false};saveTm();tTick();const u=setC(d,{['c'+k]:true});route();toast('Bloco '+k+' do dia '+d+' concluído pelo cronômetro',u)}
+$('tgo').onclick=()=>{if(tm.run){tm.acc=tEl();tm.run=false}else{tm.start=Date.now();tm.run=true}saveTm();tTick();tPaint()};
+$('trs').onclick=()=>{tm.acc=0;tm.run=false;saveTm();tTick();tPaint()};
+
+/* ribbons in the wind: length = edital items, width = questions in the objective test, colour = what was studied */
+const vc=$('vc'),vx=vc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+let vT=0,vData=[],vVis=true,vRaf=0,vPrev=0;
+function vSet(s){vData=D.discs.map((d,i)=>({len:d.items.length,q:d.q,p:s.per[i].p,ph:i*1.7+.4}));vDraw()}
+function vSize(){const dpr=Math.min(2,devicePixelRatio||1);vc.width=Math.round(vc.clientWidth*dpr);vc.height=Math.round(vc.clientHeight*dpr);vx.setTransform(dpr,0,0,dpr,0,0);vDraw()}
+function vGeo(){const W=vc.clientWidth,m=Math.min(44,W*.06);return{W,H:vc.clientHeight,m,step:(W-2*m)/(D.discs.length-1)}}
+function vDraw(){
+  const{W,H,m,step}=vGeo();if(!W||!vData.length)return;
+  vx.clearRect(0,0,W,H);const ink=getComputedStyle(document.body).color,top=10,S=30,pale=/\b2[0-9]{2}\b/.test(ink.split(',')[0])?.38:.22;
+  vx.fillStyle=ink;vx.fillRect(m-18,top-4,W-2*m+36,3);
+  for(let i=0;i<vData.length;i++){
+    const r=vData[i],x0=m+i*step,L=(H-top-8)*(.3+.7*(r.len-3)/28),w=Math.min(step*.6,3+(r.q-2)/16*12),amp=Math.min(step*.8,24),g=Math.sin(vT*.35+i*.45)*.35;
+    const Lf=[],Rt=[];
+    for(let j=0;j<=S;j++){
+      const t=j/S,k=Math.pow(t,1.4);
+      const x=x0+k*amp*(Math.sin(t*3.1-vT*1.3+r.ph)*.6+Math.sin(t*7.3-vT*2.1+r.ph*1.7)*.22+g);
+      const y=top+t*L;
+      const ww=w*Math.max(.18,Math.abs(Math.cos(t*4.2-vT*1.1+r.ph)))/2*(t<.05?.6+8*t:1);
+      Lf.push([x-ww,y]);Rt.push([x+ww,y]);
+    }
+    const cut=Math.max(0,Math.min(S,Math.round(r.p*S)));
+    const poly=(a,b,al)=>{if(b<=a)return;vx.globalAlpha=al;vx.fillStyle=COR[i];vx.beginPath();vx.moveTo(...Lf[a]);for(let j=a+1;j<=b;j++)vx.lineTo(...Lf[j]);for(let j=b;j>=a;j--)vx.lineTo(...Rt[j]);vx.closePath();vx.fill()};
+    poly(0,cut,1);poly(cut,S,pale);
+    // forked tail
+    const e=S,lx=Lf[e],rx=Rt[e],cx=(lx[0]+rx[0])/2;vx.globalAlpha=r.p>=1?1:pale;vx.beginPath();vx.moveTo(lx[0],lx[1]);vx.lineTo(lx[0],lx[1]+6);vx.lineTo(cx,lx[1]+1);vx.lineTo(rx[0],rx[1]+6);vx.lineTo(rx[0],rx[1]);vx.closePath();vx.fill();
+    vx.globalAlpha=1;vx.fillStyle=COR[i];vx.beginPath();vx.arc(x0,top+1,3.6,0,7);vx.fill();
+    if(r.p>=1){vx.fillStyle=ink;vx.beginPath();vx.arc(x0,top+1,1.6,0,7);vx.fill()}
+  }
+  vx.globalAlpha=1;
+}
+function vLoop(ts){vRaf=0;if(!vVis||document.hidden||RM.matches)return;if(ts-vPrev>32){vT+=Math.min(.1,(ts-vPrev)/1000)*.8;vPrev=ts;vDraw()}vRaf=requestAnimationFrame(vLoop)}
+function vRun(){if(!vRaf&&vVis&&!document.hidden&&!RM.matches){vPrev=performance.now();vRaf=requestAnimationFrame(vLoop)}}
+new ResizeObserver(vSize).observe(vc);
+new IntersectionObserver(es=>{vVis=es[0].isIntersecting;vRun()}).observe(vc);
+document.addEventListener('visibilitychange',vRun);RM.addEventListener?.('change',()=>{vDraw();vRun()});
+vc.addEventListener('click',e=>{const{m,step}=vGeo(),x=e.offsetX;const i=Math.max(0,Math.min(D.discs.length-1,Math.round((x-m)/step)));openDisc(i)});
 /* drawer */
 $('hst').innerHTML=COR.map(c=>'<i style="--c:'+c+'"></i>').join('');
 function drawer(open,focus){$('drawer').classList.toggle('open',open);document.body.classList.toggle('fitas',open);$('handle').setAttribute('aria-expanded',open);$('handle').title=open?'Esconder o progresso das disciplinas':'Mostrar o progresso das disciplinas';$('drawer-in').inert=!open;$('scrim').hidden=!open;try{localStorage.setItem('pgeba-fitas',open?'1':'0')}catch(_){}if(open&&focus)$('dclose').focus();if(!open&&focus)$('handle').focus()}
@@ -357,7 +534,7 @@ function cronHTML(){
       wk=r[1];if(open)h+='</div></details>';open=true;
       const days=D.cron.filter(x=>x[1]===wk),a=pd(days[0][2]),z=pd(days[days.length-1][2]);
       const tot=days.length*2,dn=days.reduce((n,x)=>n+(ck(x[0],'c1')?1:0)+(ck(x[0],'c2')?1:0),0);
-      h+='<details class="week'+(dn===tot?' full':'')+'" data-w="'+esc(wk)+'"'+(q||openW.has(wk)?' open':'')+'><summary><h2>Semana '+Number(wk.replace('Sem ',''))+'<span>'+a.getDate()+' de '+MES[a.getMonth()]+' a '+z.getDate()+' de '+MES[z.getMonth()]+'</span></h2><div class="wbar"><i style="width:'+(dn/tot*100).toFixed(1)+'%"></i></div><span class="wct"><b>'+dn+'</b> de '+tot+' blocos</span></summary><div class="days">';
+      h+='<details class="week'+(dn===tot?' full':'')+'" data-w="'+esc(wk)+'"'+(q||openW.has(wk)?' open':'')+'><summary><h2>Semana '+Number(wk.replace('Sem ',''))+'<span>'+a.getDate()+' de '+MES[a.getMonth()]+' a '+z.getDate()+' de '+MES[z.getMonth()]+'</span></h2>'+wst(days)+'<span class="wct"><b>'+dn+'</b> de '+tot+' blocos</span></summary><div class="days">';
     }
     const t=pd(r[2]),hh=(c1?1.5:0)+(c2?1.5:0);
     h+='<article class="day'+(f&&f[0]===d?' nx':'')+'" id="r'+d+'"><div class="date"><b>'+t.getDate()+'</b><span>'+MES[t.getMonth()]+', '+WD[t.getDay()]+'</span><span>dia '+d+'</span>'+(r[2]===todayS?'<em>hoje</em>':'')+'</div><div class="blocks">'+bk(d,1,b1,c1)+bk(d,2,b2,c2)+'</div><div class="hrs'+(hh?' on':'')+'">'+hrs(hh)+'</div></article>';
@@ -365,6 +542,16 @@ function cronHTML(){
   if(open)h+='</div></details>';
   $('cb').innerHTML=h||'<p class="empty">Nenhum dia encontrado. Mude a busca ou o filtro.</p>';
   syncTw();
+}
+/* week strip: 7 day columns with the two blocks each */
+const iso=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+function wst(days){
+  const a=pd(days[0][2]),mon=new Date(a);mon.setDate(a.getDate()-(a.getDay()+6)%7);const by={};for(const x of days)by[x[2]]=x;
+  let h='<div class="wst" aria-hidden="true">';
+  for(let k=0;k<7;k++){const t=new Date(mon);t.setDate(mon.getDate()+k);const r=by[iso(t)];
+    if(!r){h+='<span class="off"><i></i><i></i></span>';continue}
+    h+='<span>'+[1,2].map(b=>{const i=discOf(txt(r,'b'+b));return'<i class="'+(ck(r[0],'c'+b)?'on':'')+'" style="--c:'+(i<0?'var(--ink)':COR[i])+'"></i>'}).join('')+'</span>'}
+  return h+'</div>';
 }
 /* collapsible weeks: closed by default except the current one; open ones remembered while the page is open */
 const openW=new Set();
@@ -390,7 +577,7 @@ function disc(s){
   if($('db').contains(document.activeElement))return;
   $('db').innerHTML=d.items.map((_,i)=>{const t=ttx(cur,i),m=t.match(/^\[(Dia [^\]]+)\]\s*/);return'<div class="item"><b>'+(i+1)+'</b><div class="tx" contenteditable="plaintext-only" spellcheck="false" data-i="'+i+'">'+(m?'<span class="dia">'+esc(m[1].replace(' - ',', '))+'</span>'+esc(t.slice(m[0].length)):esc(t))+'</div><div class="pills">'+K.map((k,j)=>'<label class="pill"><input type="checkbox" data-i="'+i+'" data-k="'+k+'"'+(tck(cur,i,k)?' checked':'')+'><span>'+KL[j]+'</span></label>').join('')+'</div></div>'}).join('');
 }
-function discPct(s){$('dp').textContent=pc(s.per[cur].p);$('dpb').style.width=s.per[cur].p*100+'%'}
+function discPct(s){$('dp').textContent=pc(s.per[cur].p);$('dpf').innerHTML=fios(cur,16)}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(+b.dataset.i);disc(stats());if(innerWidth<860)$('dn').scrollIntoView({block:'start'})});
 $('db').addEventListener('change',e=>{const t=e.target;if(t.type!=='checkbox')return;const i=+t.dataset.i,k=t.dataset.k;const u=setT(cur,i,{[k]:t.checked});const s=hero();discPct(s);const b=$('chips').children[cur];if(b){b.querySelector('span').textContent=pc(s.per[cur].p);b.querySelector('i').style.width=s.per[cur].p*100+'%'}toast(KL[K.indexOf(k)]+(t.checked?' marcada':' desmarcada')+' no bloco '+(i+1),u)});
 const rawItem=t=>{const d=t.querySelector('.dia');return(d?'[Dia '+d.textContent.replace(', ',' - ').replace(/^Dia /,'')+'] ':'')+[...t.childNodes].filter(n=>n!==d).map(n=>n.textContent).join('').trim()};
@@ -398,6 +585,19 @@ $('db').addEventListener('focusout',e=>onEdit(e,t=>{const i=+t.dataset.i,v=rawIt
 
 /* resumo */
 function resumo(s){
+  const pa=pace(),n=D.cron.length,W=Math.max(300,Math.min(1100,$('pch').clientWidth||900)),H=W<600?150:190,X=d=>(d/n*W).toFixed(1),Y=v=>(H-v/180*H).toFixed(1);
+  let last=0;for(const r of D.cron)if(ck(r[0],'c1')||ck(r[0],'c2'))last=r[0];
+  const upto=Math.max(pa.elapsed,last);let cum=0,path='M0 '+H;
+  for(const r of D.cron){if(r[0]>upto)break;cum+=(ck(r[0],'c1')?1:0)+(ck(r[0],'c2')?1:0);path+=' L'+X(r[0])+' '+Y(cum)}
+  let proj='',msg;
+  if(pa.elapsed&&s.b){const rate=s.b/Math.max(1,pa.past),end=180/rate,ex=Math.min(n,end);proj='<path class="proj" d="M'+X(Math.max(1,pa.past))+' '+Y(s.b)+' L'+X(ex)+' '+Y(Math.min(180,rate*ex))+'"/>';
+    const er=D.cron[Math.ceil(end)-1];msg='Ritmo atual: '+rate.toFixed(2).replace('.',',')+' blocos por dia de estudo. '+(er?'Nesse ritmo, o cronograma termina em '+fmt(er[2]).slice(0,5)+'.':'Nesse ritmo, o cronograma passa de 10/04 e entra na reta final.')}
+  else msg=pa.elapsed?'Nenhum bloco marcado ainda. A linha tracejada é o plano: 2 blocos por dia de estudo até 10/04.':'O cronograma começa em 28/12. A linha tracejada é o plano: 2 blocos por dia de estudo até 10/04.';
+  $('pcs').textContent=msg;
+  let ticks='';const seen=new Set();let lx=-99;for(const r of D.cron){const mo=r[2].slice(0,7);if(seen.has(mo))continue;seen.add(mo);if(+X(r[0]-1)-lx<60)continue;lx=+X(r[0]-1);const t=pd(r[2]);ticks+='<line class="ax" x1="'+X(r[0]-1)+'" y1="'+H+'" x2="'+X(r[0]-1)+'" y2="'+(H+6)+'"/><text x="'+X(r[0]-1)+'" y="'+(H+22)+'">'+MES[t.getMonth()]+'</text>'}
+  $('pch').innerHTML='<svg viewBox="-4 -24 '+(W+8)+' '+(H+52)+'" role="img" aria-label="Blocos feitos ao longo do cronograma, comparados com o plano"><line class="ax" x1="0" y1="'+H+'" x2="'+W+'" y2="'+H+'"/>'+ticks+'<path class="plan" d="M0 '+H+' L'+W+' 0"/><text x="'+W+'" y="-8" text-anchor="end">plano: 180 blocos em 10/04</text>'+proj+'<path class="real" d="'+path+'"/>'+(pa.elapsed?'<circle cx="'+X(Math.min(upto,n))+'" cy="'+Y(cum)+'" r="5" style="fill:var(--ink)"/><text x="'+(+X(Math.min(upto,n))+10)+'" y="'+(+Y(cum)-10)+'" style="fill:var(--ink);font-weight:700">'+cum+' blocos</text>':'')+'</svg>';
+  $('cov').innerHTML='<span></span>'+['T','LS','J','Q','R'].map((h,j)=>'<span class="h" title="'+KL[j]+'">'+h+'</span>').join('')+D.discs.map((d,i)=>'<a href="#disciplinas" data-i="'+i+'" title="'+esc(d.name)+'">'+esc(d.sheet)+'</a>'+s.per[i].c.map((c,j)=>'<i style="'+cvar(i)+';--f:'+(c/d.items.length).toFixed(3)+'" title="'+esc(d.sheet)+', '+KL[j]+': '+c+' de '+d.items.length+' blocos"></i>').join('')).join('');
+  $('prio').innerHTML=prioHTML(s,6);
   $('rb').innerHTML=D.discs.map((d,i)=>'<tr style="'+cvar(i)+'"><td><span class="dot"></span>'+esc(d.name)+'</td><td>'+d.q+'</td><td>'+esc(d.g)+'</td><td>'+d.items.length+'</td>'+s.per[i].c.map(c=>'<td>'+c+'</td>').join('')+'<td class="p">'+pc(s.per[i].p)+'</td></tr>').join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   $('rf').innerHTML='<tr><td>Total</td><td>'+sum(D.discs.map(d=>d.q))+'</td><td></td><td>'+sum(D.discs.map(d=>d.items.length))+'</td>'+K.map((_,k)=>'<td>'+sum(s.per.map(p=>p.c[k]))+'</td>').join('')+'<td>'+pc(s.tot)+'</td></tr>';

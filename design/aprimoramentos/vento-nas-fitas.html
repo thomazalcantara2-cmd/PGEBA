@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vento nas Fitas · proposta de topo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .canvas-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Sidebar -->
+        <div class="sidebar">
+            <h1>Vento nas Fitas</h1>
+            <div class="subtitle">Proposta de topo animado para a página do edital. Comprimento = itens da disciplina, largura = questões na objetiva, cor = progresso.</div>
+
+            <!-- Seed Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="2026" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Parameters</h3>
+                <div class="control-group">
+                    <label>Progresso simulado</label>
+                    <div class="slider-container">
+                        <input type="range" id="progress" min="0" max="1" step="0.01" value="0.35" oninput="updateParam('progress', this.value)">
+                        <span class="value-display" id="progress-value">35%</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Força do vento</label>
+                    <div class="slider-container">
+                        <input type="range" id="wind" min="0" max="1.5" step="0.05" value="0.6" oninput="updateParam('wind', this.value)">
+                        <span class="value-display" id="wind-value">0.6</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Turbulência</label>
+                    <div class="slider-container">
+                        <input type="range" id="turbulence" min="0.5" max="3" step="0.1" value="1.3" oninput="updateParam('turbulence', this.value)">
+                        <span class="value-display" id="turbulence-value">1.3</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Torção</label>
+                    <div class="slider-container">
+                        <input type="range" id="twist" min="0" max="2" step="0.05" value="0.8" oninput="updateParam('twist', this.value)">
+                        <span class="value-display" id="twist-value">0.8</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Velocidade</label>
+                    <div class="slider-container">
+                        <input type="range" id="speed" min="0" max="2" step="0.05" value="0.7" oninput="updateParam('speed', this.value)">
+                        <span class="value-display" id="speed-value">0.7</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Actions</h3>
+                <div class="button-row">
+                    <button class="button" onclick="initializeSystem()">Regenerate</button>
+                    <button class="button secondary" onclick="resetParameters()">Reset</button>
+                </div>
+                <div class="button-row" style="margin-top:8px">
+                    <button class="button tertiary" onclick="saveCanvas('vento-nas-fitas-'+params.seed,'png')">Download PNG</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Canvas Area -->
+        <div class="canvas-area">
+            <div id="canvas-container">
+                <div class="loading">Initializing generative art...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════
+        // PARÂMETROS
+        // ═══════════════════════════════════════════════════════════════════════
+        let params = { seed: 2026, progress: 0.35, wind: 0.6, turbulence: 1.3, twist: 0.8, speed: 0.7 };
+        let defaultParams = {...params};
+
+        // Dados reais do edital: nome curto, itens (comprimento), questões (largura), progresso relativo de exemplo
+        const DISC = [
+          ['Constitucional',22,13,1.0],['Administrativo',31,18,1.2],['Civil',14,7,0.55],['Processo Civil',24,13,0.8],
+          ['Empresarial',3,2,2.4],['Tributário',19,12,0.65],['Financeiro',9,6,0.35],['Trabalho',10,5,0.25],
+          ['Previdenciário',6,4,0.0],['Ambiental',15,9,0.45],['Digital',4,3,0.0],['Antidiscrim.',6,4,0.2],['Adv. Pública',5,4,0.0]
+        ];
+        const COR = ['#D7263D','#F4B400','#1B998B','#2E5EAA','#E76F51','#8E44AD','#EF476F','#3A86FF','#06A77D','#FF8C42','#5C6BC0','#C2185B','#795548'];
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // ALGORITMO
+        // ═══════════════════════════════════════════════════════════════════════
+        const W = 1200, H = 760, BAR_Y = 92, SEG = 64;
+        let ribbons = [];
+        let t0 = 0;
+
+        function setup() {
+            const c = createCanvas(W, H);
+            c.parent('canvas-container');
+            pixelDensity(Math.min(2, window.devicePixelRatio || 1));
+            noStroke();
+            initializeSystem();
+            document.querySelector('.loading').style.display = 'none';
+        }
+
+        function initializeSystem() {
+            randomSeed(params.seed);
+            noiseSeed(params.seed);
+            ribbons = [];
+            const n = DISC.length, margin = 120, step = (W - margin * 2) / (n - 1);
+            const maxItems = 31;
+            for (let i = 0; i < n; i++) {
+                const [name, items, q, rel] = DISC[i];
+                ribbons.push({
+                    i, name, color: color(COR[i]),
+                    x0: margin + i * step + random(-6, 6),
+                    len: map(items, 3, maxItems, 210, 600) * random(0.97, 1.03),
+                    w: map(q, 2, 18, 9, 34),
+                    rel,
+                    phase: random(1000),
+                    lag: i * random(0.08, 0.16),
+                    notch: random(0.5, 0.9)
+                });
+            }
+            t0 = 0;
+        }
+
+        // displacement of a point at arc fraction s (0 = knot) at time t
+        function sway(r, s, t) {
+            const tf = params.turbulence;
+            const k = pow(s, 1.35);                       // fixed at the knot, free at the tail
+            const travelling = s * 2.2 * tf - (t - r.lag) * 0.9; // wave descending along the ribbon
+            const gust = noise(r.phase, t * 0.15) * 1.6 - 0.3;   // slow gusts from the sea side (right)
+            const nx = noise(r.phase + 10, travelling) - 0.5;
+            const ny = noise(r.phase + 20, travelling * 0.7) - 0.5;
+            const amp = params.wind * r.len * 0.55;
+            return createVector(k * (amp * nx * 1.4 - amp * 0.35 * gust), k * amp * ny * 0.06 - k * k * params.wind * 10);
+        }
+
+        function draw() {
+            background(251, 251, 249);
+            t0 += deltaTime / 1000 * params.speed;
+            drawBar();
+            // ribbons from back to front: thinner first so the heavier ones read on top
+            const order = [...ribbons].sort((a, b) => a.w - b.w);
+            for (const r of order) drawRibbon(r, t0);
+            for (const r of ribbons) drawKnot(r);
+            drawLabels();
+        }
+
+        function drawBar() {
+            fill(29, 29, 34);
+            rect(70, BAR_Y - 6, W - 140, 5);
+            for (let x = 84; x < W - 70; x += 28) rect(x, BAR_Y - 22, 2, 16);
+            rect(70, BAR_Y - 26, W - 140, 3);
+        }
+
+        function drawRibbon(r, t) {
+            const p = constrain(params.progress * r.rel, 0, 1);
+            const pts = [];
+            let prev = null;
+            for (let j = 0; j <= SEG; j++) {
+                const s = j / SEG;
+                const d = sway(r, s, t);
+                const c = createVector(r.x0 + d.x, BAR_Y + 14 + s * r.len + d.y);
+                // twist: width follows a cosine that travels down the ribbon
+                const tw = cos(s * TWO_PI * params.twist * 1.2 + noise(r.phase + 40, t * 0.4) * 5 - t * 0.6);
+                pts.push({ c, s, tw });
+            }
+            for (let j = 0; j < SEG; j++) {
+                const a = pts[j], b = pts[j + 1];
+                const dir = p5.Vector.sub(b.c, a.c).normalize();
+                const nrm = createVector(-dir.y, dir.x);
+                const wa = r.w * max(0.1, abs(a.tw)) * 0.5 * taper(a.s, r);
+                const wb = r.w * max(0.1, abs(b.tw)) * 0.5 * taper(b.s, r);
+                const back = a.tw < 0;
+                const done = a.s < p;
+                let col = color(r.color);
+                if (back) col = lerpColor(col, color(20, 20, 26), 0.28);
+                if (!done) col = lerpColor(col, color(251, 251, 249), back ? 0.72 : 0.8);
+                fill(col); stroke(col); strokeWeight(1.1); strokeJoin(ROUND);
+                beginShape();
+                vertex(a.c.x + nrm.x * wa, a.c.y + nrm.y * wa);
+                vertex(b.c.x + nrm.x * wb, b.c.y + nrm.y * wb);
+                vertex(b.c.x - nrm.x * wb, b.c.y - nrm.y * wb);
+                vertex(a.c.x - nrm.x * wa, a.c.y - nrm.y * wa);
+                endShape(CLOSE);
+            }
+            noStroke();
+            // forked tail, like the ends of the page's ribbons
+            const e = pts[SEG], e2 = pts[SEG - 3];
+            const dir = p5.Vector.sub(e.c, e2.c).normalize();
+            const nrm = createVector(-dir.y, dir.x);
+            const hw = r.w * max(0.1, abs(e.tw)) * 0.5;
+            let col = color(r.color);
+            if (p < 1) col = lerpColor(col, color(251, 251, 249), 0.8);
+            fill(col);
+            triangle(e.c.x + nrm.x * hw, e.c.y + nrm.y * hw, e.c.x + dir.x * 14 * r.notch + nrm.x * hw, e.c.y + dir.y * 14 * r.notch + nrm.y * hw, e.c.x, e.c.y);
+            triangle(e.c.x - nrm.x * hw, e.c.y - nrm.y * hw, e.c.x + dir.x * 14 * r.notch - nrm.x * hw, e.c.y + dir.y * 14 * r.notch - nrm.y * hw, e.c.x, e.c.y);
+            // the progress mark: a thin graphite tick where colour ends
+            if (p > 0.02 && p < 0.99) {
+                const k = floor(p * SEG), q = pts[k];
+                const dq = p5.Vector.sub(pts[k + 1].c, q.c).normalize();
+                const nq = createVector(-dq.y, dq.x);
+                const wq = r.w * max(0.1, abs(q.tw)) * 0.5 + 3;
+                stroke(29, 29, 34, 160); strokeWeight(1.2);
+                line(q.c.x + nq.x * wq, q.c.y + nq.y * wq, q.c.x - nq.x * wq, q.c.y - nq.y * wq);
+                noStroke();
+            }
+        }
+
+        function taper(s, r) { return s < 0.04 ? map(s, 0, 0.04, 0.55, 1) : 1; }
+
+        // three small loops at the bar: three knots, three wishes
+        function drawKnot(r) {
+            const p = constrain(params.progress * r.rel, 0, 1);
+            const c = color(r.color);
+            fill(c);
+            const y = BAR_Y + 2;
+            for (let k = -1; k <= 1; k++) ellipse(r.x0 + k * 6, y + abs(k) * 2, 9, 11);
+            fill(251, 251, 249);
+            ellipse(r.x0, y, 3, 4);
+            if (p >= 1) { // finished discipline: a fourth, golden knot
+                fill(29, 29, 34); ellipse(r.x0, y + 16, 7, 7);
+            }
+        }
+
+        function drawLabels() {
+            textFont('monospace');
+            textSize(10);
+            textAlign(CENTER, TOP);
+            fill(110, 110, 120);
+            for (const r of ribbons) {
+                push();
+                translate(r.x0, BAR_Y - 34);
+                rotate(-HALF_PI / 2.2);
+                textAlign(LEFT, CENTER);
+                text(r.name.toUpperCase(), 0, 0);
+                pop();
+            }
+            const total = ribbons.reduce((a, r) => a + constrain(params.progress * r.rel, 0, 1) * DISC[r.i][1], 0);
+            const items = DISC.reduce((a, d) => a + d[1], 0);
+            textAlign(RIGHT, BOTTOM);
+            textSize(11);
+            fill(29, 29, 34);
+            text(`SEMENTE ${params.seed}  ·  ${round(total)} DE ${items} ITENS DO EDITAL`, W - 70, H - 24);
+            textAlign(LEFT, BOTTOM);
+            fill(110, 110, 120);
+            text('COMPRIMENTO = ITENS   LARGURA = QUESTÕES   COR = ESTUDADO', 70, H - 24);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // CONTROLES
+        // ═══════════════════════════════════════════════════════════════════════
+        function updateParam(name, value) {
+            params[name] = parseFloat(value);
+            document.getElementById(name + '-value').textContent = name === 'progress' ? Math.round(params[name] * 100) + '%' : params[name];
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // SEED CONTROL FUNCTIONS - ALWAYS KEEP THESE
+        // ═══════════════════════════════════════════════════════════════════════
+        function updateSeedDisplay() { document.getElementById('seed-input').value = params.seed; }
+        function updateSeed() {
+            let input = document.getElementById('seed-input');
+            let newSeed = parseInt(input.value);
+            if (newSeed && newSeed > 0) { params.seed = newSeed; initializeSystem(); } else { updateSeedDisplay(); }
+        }
+        function previousSeed() { params.seed = Math.max(1, params.seed - 1); updateSeedDisplay(); initializeSystem(); }
+        function nextSeed() { params.seed = params.seed + 1; updateSeedDisplay(); initializeSystem(); }
+        function randomSeedAndUpdate() { params.seed = Math.floor(Math.random() * 999999) + 1; updateSeedDisplay(); initializeSystem(); }
+        function resetParameters() {
+            params = {...defaultParams};
+            for (const k of ['progress', 'wind', 'turbulence', 'twist', 'speed']) { document.getElementById(k).value = params[k]; updateParam(k, params[k]); }
+            updateSeedDisplay();
+            initializeSystem();
+        }
+        window.addEventListener('load', function () { updateSeedDisplay(); });
+    </script>
+</body>
+</html>
