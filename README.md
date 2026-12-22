@@ -37,6 +37,12 @@ window.PGEBA_API = 'https://script.google.com/macros/s/XXXXXXXX/exec';
 Importe o repositório no Vercel (Framework Preset: **Other**, sem comando de build).
 Cada alteração em `config.js` ou `index.html` enviada ao GitHub publica de novo.
 
+## Questões feitas
+Em cada bloco da aba Disciplinas dá para anotar quantas questões foram feitas, certas e erradas.
+Os números vão para as colunas J a M da aba da disciplina (a média é calculada na coluna M).
+Isso exige a versão atual de `apps-script/Code.gs`: cole o script novo e publique uma **Nova versão**.
+Até lá, os números ficam salvos só no navegador e são enviados depois da atualização.
+
 ## Bom saber
 
 - Se mudar o script depois, use **Implantar → Gerenciar implantações → Editar → Nova versão**

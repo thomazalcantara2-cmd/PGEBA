@@ -12,6 +12,8 @@ const DISC = ['Constitucional', 'Administrativo', 'Civil', 'Processo Civil', 'Em
   'Ambiental Urb. e Agrário', 'Digital e Inovação', 'Antidiscriminatório', 'Advocacia Pública e BA'];
 const DISC_FIRST = 5;                              // primeira linha de blocos
 const DISC_COLS = { x: 3, t: 4, l: 5, j: 6, q: 7, r: 8 }; // C, D, E, F, G, H
+const QS_COL = 10, QS_HEAD_ROW = 4;                // J..M: questões feitas, certas, erradas e média
+const QS_HEAD = ['Q. Feitas', 'Q. Certas', 'Q. Erradas', '% Acerto'];
 
 function doGet() {
   try { return out(readAll()); }
@@ -45,10 +47,12 @@ function readAll() {
     const s = ss.getSheetByName(name);
     if (!s || s.getLastRow() < DISC_FIRST) { discs[name] = []; return; }
     const v = s.getRange(DISC_FIRST, 2, s.getLastRow() - DISC_FIRST + 1, 7).getValues(); // B..H
-    discs[name] = v.filter(r => r[0] !== '')
-      .map(r => [String(r[1]), r[2] === true, r[3] === true, r[4] === true, r[5] === true, r[6] === true]);
+    const q = s.getRange(DISC_FIRST, QS_COL, v.length, 3).getValues(); // J..L
+    const ours = s.getRange(QS_HEAD_ROW, QS_COL).getValue() === QS_HEAD[0];
+    discs[name] = v.map((r, i) => [r, ours ? q[i] : ['', '', '']]).filter(p => p[0][0] !== '')
+      .map(([r, n]) => [String(r[1]), r[2] === true, r[3] === true, r[4] === true, r[5] === true, r[6] === true, n[0], n[1], n[2]]);
   });
-  return { ok: true, cron, discs };
+  return { ok: true, v: 2, cron, discs };
 }
 
 function apply(ss, op) {
@@ -69,9 +73,32 @@ function apply(ss, op) {
     const row = DISC_FIRST + i;
     if (s.getRange(row, 2).getValue() === '') throw new Error('bloco não encontrado');
     s.getRange(row, col).setValue(clean(op.f, op.v));
+  } else if (op.k === 'qs') {
+    applyQs(ss, op);
   } else {
     throw new Error('operação inválida');
   }
+}
+
+// Grava questões feitas, certas e erradas nas colunas J..L e a média (fórmula) na coluna M.
+function applyQs(ss, op) {
+  if (DISC.indexOf(op.s) < 0) throw new Error('aba inválida');
+  const i = Number(op.i);
+  if (!Number.isInteger(i) || i < 0 || i > 500) throw new Error('campo inválido');
+  const s = sheet(ss, op.s);
+  const row = DISC_FIRST + i;
+  if (s.getRange(row, 2).getValue() === '') throw new Error('bloco não encontrado');
+  const head = s.getRange(QS_HEAD_ROW, QS_COL, 1, 4);
+  const h = head.getValues()[0];
+  if (h[0] !== QS_HEAD[0]) {
+    if (h.some(x => x !== '')) throw new Error('as colunas J a M já estão em uso na aba ' + op.s);
+    head.setValues([QS_HEAD]).setFontWeight('bold');
+  }
+  const num = x => (typeof x === 'number' && x >= 0 && x <= 9999) ? Math.round(x) : '';
+  s.getRange(row, QS_COL, 1, 3).setValues([[num(op.n), num(op.c), num(op.e)]]);
+  s.getRange(row, QS_COL + 3)
+    .setFormula('=IF(AND(N(J' + row + ')>0,ISNUMBER(K' + row + ')),K' + row + '/J' + row + ',"")')
+    .setNumberFormat('0%');
 }
 
 function clean(f, v) {
