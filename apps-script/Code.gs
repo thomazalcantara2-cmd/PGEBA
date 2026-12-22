@@ -14,6 +14,7 @@ const DISC_FIRST = 5;                              // primeira linha de blocos
 const DISC_COLS = { x: 3, t: 4, l: 5, j: 6, q: 7, r: 8 }; // C, D, E, F, G, H
 const QS_COL = 10, QS_HEAD_ROW = 4;                // J..M: questões feitas, certas, erradas e média
 const QS_HEAD = ['Q. Feitas', 'Q. Certas', 'Q. Erradas', '% Acerto'];
+const OBS_COL = 14, OBS_HEAD = 'Anotações';        // coluna N: anotações de cada bloco
 
 function doGet() {
   try { return out(readAll()); }
@@ -49,10 +50,12 @@ function readAll() {
     const v = s.getRange(DISC_FIRST, 2, s.getLastRow() - DISC_FIRST + 1, 7).getValues(); // B..H
     const q = s.getRange(DISC_FIRST, QS_COL, v.length, 3).getValues(); // J..L
     const ours = s.getRange(QS_HEAD_ROW, QS_COL).getValue() === QS_HEAD[0];
-    discs[name] = v.map((r, i) => [r, ours ? q[i] : ['', '', '']]).filter(p => p[0][0] !== '')
-      .map(([r, n]) => [String(r[1]), r[2] === true, r[3] === true, r[4] === true, r[5] === true, r[6] === true, n[0], n[1], n[2]]);
+    const hasObs = s.getRange(QS_HEAD_ROW, OBS_COL).getValue() === OBS_HEAD;
+    const o = s.getRange(DISC_FIRST, OBS_COL, v.length, 1).getValues();  // N
+    discs[name] = v.map((r, i) => [r, ours ? q[i] : ['', '', ''], hasObs ? String(o[i][0]) : '']).filter(p => p[0][0] !== '')
+      .map(([r, n, t]) => [String(r[1]), r[2] === true, r[3] === true, r[4] === true, r[5] === true, r[6] === true, n[0], n[1], n[2], t]);
   });
-  return { ok: true, v: 2, cron, discs };
+  return { ok: true, v: 3, cron, discs };
 }
 
 function apply(ss, op) {
@@ -75,6 +78,8 @@ function apply(ss, op) {
     s.getRange(row, col).setValue(clean(op.f, op.v));
   } else if (op.k === 'qs') {
     applyQs(ss, op);
+  } else if (op.k === 'obs') {
+    applyObs(ss, op);
   } else {
     throw new Error('operação inválida');
   }
@@ -100,6 +105,24 @@ function applyQs(ss, op) {
     // sem separadores de argumento, para valer em qualquer idioma da planilha; sem certas ou feitas, fica em branco
     .setFormula('=IFERROR(K' + row + '/J' + row + '/(K' + row + '<>""))')
     .setNumberFormat('0%');
+}
+
+// Grava a anotação de um bloco na coluna N.
+function applyObs(ss, op) {
+  if (DISC.indexOf(op.s) < 0) throw new Error('aba inválida');
+  const i = Number(op.i);
+  if (!Number.isInteger(i) || i < 0 || i > 500) throw new Error('campo inválido');
+  const s = sheet(ss, op.s);
+  const row = DISC_FIRST + i;
+  if (s.getRange(row, 2).getValue() === '') throw new Error('bloco não encontrado');
+  const head = s.getRange(QS_HEAD_ROW, OBS_COL);
+  if (head.getValue() !== OBS_HEAD) {
+    if (head.getValue() !== '') throw new Error('a coluna N já está em uso na aba ' + op.s);
+    head.setValue(OBS_HEAD).setFontWeight('bold');
+  }
+  let t = String(op.v == null ? '' : op.v).slice(0, 2000);
+  if (/^[=+\-@]/.test(t)) t = "'" + t; // impede que o texto vire fórmula
+  s.getRange(row, OBS_COL).setValue(t);
 }
 
 function clean(f, v) {

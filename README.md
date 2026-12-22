@@ -43,6 +43,10 @@ Os números vão para as colunas J a M da aba da disciplina (a média é calcula
 Isso exige a versão atual de `apps-script/Code.gs`: cole o script novo e publique uma **Nova versão**.
 Até lá, os números ficam salvos só no navegador e são enviados depois da atualização.
 
+## Anotações
+Cada bloco tem um campo de anotações, gravado na coluna N da aba da disciplina
+(também exige a versão atual do script).
+
 ## Bom saber
 
 - Se mudar o script depois, use **Implantar → Gerenciar implantações → Editar → Nova versão**

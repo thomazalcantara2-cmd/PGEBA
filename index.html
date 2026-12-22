@@ -172,6 +172,11 @@ input[type=checkbox]:checked::after{opacity:1}
 .qs input:focus{border-color:var(--cd);outline:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
 .qs .med{display:grid;gap:2px;font-size:12px;font-weight:600;color:var(--mute);min-width:64px}
 .qs .med b{min-height:40px;display:flex;align-items:center;font:800 24px "Big Shoulders Display";color:var(--cd)}
+.obs{grid-column:2;display:flex;flex-direction:column;gap:2px;margin-top:10px;font-size:12px;font-weight:600;color:var(--mute)}
+.obs textarea{flex:1;width:100%;min-height:76px;resize:vertical;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:400 15px/1.45 Figtree,system-ui,sans-serif}
+.obs textarea:focus{border-color:var(--cd);outline:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent)}
+#dpanel{container-type:inline-size}
+@container (min-width:680px){.item{grid-template-columns:38px minmax(0,1fr) minmax(0,31%)}.obs{grid-column:3;grid-row:1/4;margin:0 0 0 8px}}
 .dhead p#dq{margin:12px 0 0;font-size:14px}.dhead p#dq b{color:var(--cd)}
 .dhead p#dq small{display:block;font-size:13px}
 
@@ -338,6 +343,10 @@ const C=id=>Object.assign({},cron[id]||{});
 let qs={},qsWait={},apiV=0;
 try{const s=JSON.parse(localStorage.getItem('pgeba-qs')||'{}');qs=s.qs||{};qsWait=s.wait||{}}catch(e){}
 const saveQs=()=>{try{localStorage.setItem('pgeba-qs',JSON.stringify({qs,wait:qsWait}))}catch(e){}};
+/* free notes per edital item */
+let obs={},obsWait={};
+try{const s=JSON.parse(localStorage.getItem('pgeba-obs')||'{}');obs=s.obs||{};obsWait=s.wait||{}}catch(e){}
+const saveObs=()=>{try{localStorage.setItem('pgeba-obs',JSON.stringify({obs,wait:obsWait}))}catch(e){}};
 const T=id=>Object.assign({},top[id]||{});
 const dayRow=d=>D.cron[d-1];
 const fmt=s=>{const[y,m,dd]=s.split('-');return dd+'/'+m+'/'+y};
@@ -362,6 +371,8 @@ const qsOp=id=>{const[di,i]=id.split('-').map(Number),v=qs[id]||[null,null,null]
 /* older versions of the spreadsheet script (v<2) do not know 'qs': hold those in this browser until it is updated */
 function putQ(id,val){qs[id]=val;qsWait[id]=1;saveQs();if(API&&apiV>=2){queue.push(qsOp(id));pump()}}
 function setQ(di,i,val){const id=di+'-'+i,old=(qs[id]||[null,null,null]).slice();putQ(id,val);return()=>{putQ(id,old);renderAll()}}
+const obsOp=id=>{const[di,i]=id.split('-').map(Number);return{k:'obs',s:D.discs[di].sheet,i,v:obs[id]||''}};
+function putO(id,v){if((obs[id]||'')===v)return;obs[id]=v;obsWait[id]=1;saveObs();if(API&&apiV>=3){queue.push(obsOp(id));pump()}}
 function put(col,id,val,patch){
   (col==='cron'?cron:top)[id]=val;saveLocal();
   if(!API)return;
@@ -375,7 +386,8 @@ async function pump(){
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ops})});
     const j=await r.json();if(!j.ok)throw new Error(j.error||'erro');
     for(const o of ops)if(o.k==='qs'){const id=D.discs.findIndex(d=>d.sheet===o.s)+'-'+o.i,v=qsOp(id);if(v.n===o.n&&v.c===o.c&&v.e===o.e)delete qsWait[id]}
-    saveQs();st('Salvo na planilha');busy=false;if(queue.length)pump();
+    for(const o of ops)if(o.k==='obs'){const id=D.discs.findIndex(d=>d.sheet===o.s)+'-'+o.i;if((obs[id]||'')===o.v)delete obsWait[id]}
+    saveQs();saveObs();st('Salvo na planilha');busy=false;if(queue.length)pump();
   }catch(e){queue.unshift(...ops);st('Erro ao salvar. Tentando de novo…');setTimeout(()=>{busy=false;pump()},5000)}
 }
 function setC(d,patch){const id='d'+d,old=C(id),o=Object.assign(C(id),patch),back={};for(const k in patch)back[k]=k in old?old[k]:(k[0]==='c'?false:(k==='b1'?dayRow(d)[4]:dayRow(d)[5]));put('cron',id,o,patch);return()=>{put('cron',id,Object.assign(C(id),back),back);renderAll()}}
@@ -558,7 +570,7 @@ function disc(s){
   $('dm').textContent=d.q+' questões na objetiva, '+d.g.replace(' - ',', ')+'. '+d.items.length+' blocos no edital.';
   discPct(s);
   if($('db').contains(document.activeElement))return;
-  $('db').innerHTML=d.items.map((_,i)=>{const t=ttx(cur,i),m=t.match(/^\[(Dia [^\]]+)\]\s*/);return'<div class="item"><b>'+(i+1)+'</b><div class="tx" contenteditable="plaintext-only" spellcheck="false" data-i="'+i+'">'+(m?'<span class="dia">'+esc(m[1].replace(' - ',', '))+'</span>'+esc(t.slice(m[0].length)):esc(t))+'</div><div class="pills">'+K.map((k,j)=>'<label class="pill"><input type="checkbox" data-i="'+i+'" data-k="'+k+'"'+(tck(cur,i,k)?' checked':'')+'><span>'+KL[j]+'</span></label>').join('')+'</div>'+qsRow(i)+'</div>'}).join('');
+  $('db').innerHTML=d.items.map((_,i)=>{const t=ttx(cur,i),m=t.match(/^\[(Dia [^\]]+)\]\s*/);return'<div class="item"><b>'+(i+1)+'</b><div class="tx" contenteditable="plaintext-only" spellcheck="false" data-i="'+i+'">'+(m?'<span class="dia">'+esc(m[1].replace(' - ',', '))+'</span>'+esc(t.slice(m[0].length)):esc(t))+'</div><div class="pills">'+K.map((k,j)=>'<label class="pill"><input type="checkbox" data-i="'+i+'" data-k="'+k+'"'+(tck(cur,i,k)?' checked':'')+'><span>'+KL[j]+'</span></label>').join('')+'</div>'+qsRow(i)+'<label class="obs">Anotações<textarea data-i="'+i+'" maxlength="2000" placeholder="Observações deste tópico">'+esc(obs[cur+'-'+i]||'')+'</textarea></label></div>'}).join('');
   if(!$('db').contains(document.activeElement))qsSum();
 }
 const qsTotal=([n,c,e])=>[c==null&&e==null?null:(c||0)+(e||0),c,e];
@@ -567,8 +579,8 @@ function qsRow(i){const v=qs[cur+'-'+i]||[null,null,null];return'<div class="qs"
 /* discipline totals: only items that have both "done" and "right" enter the average */
 function qsSum(){
   let n=0,c=0,e=0;D.discs[cur].items.forEach((_,i)=>{const v=qs[cur+'-'+i];if(v&&v[0]>0){n+=v[0];c+=v[1]||0;e+=v[2]||0}});
-  const local=API&&apiV===1&&Object.keys(qsWait).length;
-  $('dq').innerHTML=(n?'Questões na disciplina: <b>'+n+'</b> feitas, <b>'+c+'</b> certas, <b>'+e+'</b> erradas. Média <b>'+pc(c/n)+'</b>.':'Questões na disciplina: nenhuma anotada ainda.')+(local?'<small>As questões estão salvas só neste navegador: falta atualizar o script da planilha.</small>':'');
+  const local=API&&apiV&&((apiV<2&&Object.keys(qsWait).length)||(apiV<3&&Object.keys(obsWait).length));
+  $('dq').innerHTML=(n?'Questões na disciplina: <b>'+n+'</b> feitas, <b>'+c+'</b> certas, <b>'+e+'</b> erradas. Média <b>'+pc(c/n)+'</b>.':'Questões na disciplina: nenhuma anotada ainda.')+(local?'<small>Há dados salvos só neste navegador: falta atualizar o script da planilha.</small>':'');
 }
 /* j: 1 = right, 2 = wrong; the total follows from them */
 function qsCalc(v,j,x){const r=v.slice();r[j]=x;return qsTotal(r)}
@@ -582,6 +594,11 @@ $('db').addEventListener('change',e=>{const t=e.target;
     qsSum();toast('Questões do bloco '+(i+1)+' salvas',u);return;
   }
   if(t.type!=='checkbox')return;const i=+t.dataset.i,k=t.dataset.k;const u=setT(cur,i,{[k]:t.checked});const s=hero();discPct(s);const b=$('chips').children[cur];if(b){b.querySelector('span').textContent=pc(s.per[cur].p);b.querySelector('i').style.width=s.per[cur].p*100+'%'}toast(KL[K.indexOf(k)]+(t.checked?' marcada':' desmarcada')+' no bloco '+(i+1),u)});
+let obsT,obsBefore='';
+$('db').addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='TEXTAREA')obsBefore=obs[cur+'-'+t.dataset.i]||''});
+$('db').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;const id=cur+'-'+t.dataset.i;clearTimeout(obsT);obsT=setTimeout(()=>{putO(id,t.value);qsSum()},1500)});
+$('db').addEventListener('change',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;const i=+t.dataset.i,id=cur+'-'+i,old=obsBefore;clearTimeout(obsT);putO(id,t.value);obsBefore=t.value;qsSum();
+  if(old!==t.value)toast('Anotação do bloco '+(i+1)+' salva',()=>{putO(id,old);renderAll()})});
 const rawItem=t=>{const d=t.querySelector('.dia');return(d?'[Dia '+d.textContent.replace(', ',' - ').replace(/^Dia /,'')+'] ':'')+[...t.childNodes].filter(n=>n!==d).map(n=>n.textContent).join('').trim()};
 $('db').addEventListener('focusout',e=>onEdit(e,t=>{const i=+t.dataset.i,v=rawItem(t);if(v===ttx(cur,i))return;const u=setT(cur,i,{x:v});toast('Conteúdo do bloco '+(i+1)+' salvo',u)}));
 
@@ -631,6 +648,12 @@ async function pull(){
       D.discs.forEach((d,di)=>((j.discs||{})[d.sheet]||[]).forEach((x,i)=>{const v=qsTotal([num(x[6]),num(x[7]),num(x[8])]);if(i<d.items.length&&v.some(y=>y!=null))nq[di+'-'+i]=v}));
       for(const id in qsWait){nq[id]=qs[id];queue.push(qsOp(id))}
       qs=nq;saveQs();
+    }
+    if(apiV>=3){
+      const no={};
+      D.discs.forEach((d,di)=>((j.discs||{})[d.sheet]||[]).forEach((x,i)=>{if(i<d.items.length&&x[9]!=null&&x[9]!=='')no[di+'-'+i]=String(x[9])}));
+      for(const id in obsWait){no[id]=obs[id]||'';queue.push(obsOp(id))}
+      obs=no;saveObs();
     }
     const h=new Date();st('Sincronizado às '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0'));
     renderAll();
