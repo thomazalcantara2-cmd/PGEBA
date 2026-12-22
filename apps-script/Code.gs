@@ -97,7 +97,8 @@ function applyQs(ss, op) {
   const num = x => (typeof x === 'number' && x >= 0 && x <= 9999) ? Math.round(x) : '';
   s.getRange(row, QS_COL, 1, 3).setValues([[num(op.n), num(op.c), num(op.e)]]);
   s.getRange(row, QS_COL + 3)
-    .setFormula('=IF(AND(N(J' + row + ')>0,ISNUMBER(K' + row + ')),K' + row + '/J' + row + ',"")')
+    // sem separadores de argumento, para valer em qualquer idioma da planilha; sem certas ou feitas, fica em branco
+    .setFormula('=IFERROR(K' + row + '/J' + row + '/(K' + row + '<>""))')
     .setNumberFormat('0%');
 }
 
